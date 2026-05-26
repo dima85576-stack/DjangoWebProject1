@@ -1,0 +1,44 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Вход на сайт</h3>
+                </div>
+                <div class="panel-body">
+                    <form action="." method="post" class="form-horizontal">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="id_username" class="col-md-3 control-label">Имя пользователя</label>
+                            <div class="col-md-9">
+                                {{ form.username }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_password" class="col-md-3 control-label">Пароль</label>
+                            <div class="col-md-9">
+                                {{ form.password }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="col-md-offset-3 col-md-9">
+                                <input type="hidden" name="next" value="/" />
+                                <input type="submit" value="Войти" class="btn btn-primary" />
+                                <a href="{% url 'register' %}" class="btn btn-default">Регистрация</a>
+                            </div>
+                        </div>
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Пожалуйста, введите правильное имя пользователя и пароль.
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

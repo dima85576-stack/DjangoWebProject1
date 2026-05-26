@@ -1,0 +1,68 @@
+body {
+    padding-top: 50px;
+    padding-bottom: 20px;
+}
+
+/* Стили для тела страницы */
+.body-content {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* Стили для форм */
+input,
+select,
+textarea {
+    max-width: 280px;
+}
+
+/* Стили для навигации */
+.navbar-inverse .navbar-brand {
+    color: #ffffff;
+}
+
+.navbar-inverse .navbar-nav > li > a {
+    color: #ffffff;
+}
+
+    .navbar-inverse .navbar-nav > li > a:hover {
+        color: #5cb85c;
+    }
+
+/* Стили для футера */
+footer {
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* Стили для панелей */
+.panel {
+    margin-top: 20px;
+}
+
+/* Стили для кнопок */
+.btn-primary {
+    background-color: #5cb85c;
+    border-color: #4cae4c;
+}
+
+    .btn-primary:hover {
+        background-color: #4cae4c;
+        border-color: #4cae4c;
+    }
+
+/* Стили для таблиц */
+.table {
+    margin-top: 20px;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 14px;
+    }
+
+    .jumbotron h1 {
+        font-size: 24px;
+    }
+}

@@ -1,0 +1,273 @@
+{% extends "app/layout.html" %}
+
+{% block title %}Обратная связь{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Обратная связь</h2>
+    <p>Пожалуйста, оставьте ваш отзыв о работе нашего сайта. Нам важно ваше мнение!</p>
+
+    <hr />
+
+    {% if form_submitted %}
+    <!-- Благодарность и вывод принятых данных -->
+    <div class="alert alert-success animate__animated animate__fadeIn">
+        <strong>Спасибо за ваш отзыв!</strong> Мы обязательно учтём ваши пожелания.
+    </div>
+
+    <h3>Ваши данные:</h3>
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <p><strong>Имя:</strong> {{ data.name }}</p>
+            <p><strong>Email:</strong> {{ data.email }}</p>
+            <p><strong>Оценка сайта:</strong> {{ data.rating }}</p>
+            <p><strong>Частота посещений:</strong> {{ data.visit_frequency }}</p>
+            <p>
+                <strong>Что понравилось:</strong>
+                {% if data.features %}
+                {{ data.features|join:", " }}
+                {% else %}
+                Не указано
+                {% endif %}
+            </p>
+            <p><strong>Пожелания:</strong> {{ data.suggestions|default:"Не указано" }}</p>
+            <p><strong>Согласие на обработку:</strong> {{ data.consent|yesno:"Да,Нет" }}</p>
+        </div>
+    </div>
+
+    <a href="{% url 'pool' %}" class="btn btn-primary animated-btn">Заполнить новый отзыв</a>
+
+    {% else %}
+    <!-- Форма для заполнения -->
+    <form method="post" action="{% url 'pool' %}" id="feedbackForm">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.errors %}
+            <div class="alert alert-danger" style="margin-top: 5px;">
+                {{ field.errors }}
+            </div>
+            {% endif %}
+            {% if field.help_text %}
+            <small class="form-text text-muted">{{ field.help_text }}</small>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-success animated-btn" id="submitBtn">
+                <span class="btn-text">Отправить отзыв</span>
+                <span class="btn-loader" style="display: none;">
+                    <svg class="spinner" viewBox="0 0 50 50">
+                        <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                    </svg>
+                </span>
+            </button>
+            <button type="reset" class="btn btn-default animated-btn" id="resetBtn">Очистить форму</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+
+<style>
+    /* Существующие стили оставляем */
+    .animated-btn {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: translateY(0);
+        cursor: pointer;
+    }
+
+        .animated-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .animated-btn:active {
+            transform: translateY(1px);
+            transition: all 0.05s ease;
+        }
+
+        .animated-btn .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+    @keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #5cb85c 0%, #4cae4c 100%);
+        border: none;
+        min-width: 150px;
+    }
+
+    .btn-default {
+        background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+        border: 1px solid #ccc;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    /* Стили для полей ввода при фокусе (будут меняться через JS) */
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+    }
+</style>
+
+<!-- JAVASCRIPT ДЛЯ ДИНАМИЧЕСКИХ ЭФФЕКТОВ -->
+<script>
+    // Ждем полной загрузки страницы
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // ========== 1. ЭФФЕКТ ДЛЯ КНОПКИ ОТПРАВКИ ==========
+        const submitButton = document.getElementById('submitBtn');
+
+        if (submitButton) {
+            // Изменение цвета текста кнопки при наведении курсора
+            submitButton.addEventListener('mouseenter', function() {
+                this.style.color = '#ffff00';  // Желтый цвет текста
+                this.style.backgroundColor = '#3d8b3d';  // Темно-зеленый фон
+                this.style.transition = 'all 0.3s ease';
+            });
+
+            // Восстановление исходного цвета при уходе курсора
+            submitButton.addEventListener('mouseleave', function() {
+                this.style.color = '';  // Возвращаем исходный цвет
+                this.style.backgroundColor = '';  // Возвращаем исходный фон
+            });
+        }
+
+        // ========== 2. ЭФФЕКТ ДЛЯ ВСЕХ ПОЛЕЙ ВВОДА ==========
+        // Находим все поля ввода: input, select, textarea
+        const formInputs = document.querySelectorAll('#feedbackForm input, #feedbackForm select, #feedbackForm textarea');
+
+        formInputs.forEach(function(input) {
+            // Изменение цвета фона при фокусе (выборе поля)
+            input.addEventListener('focus', function() {
+                this.style.backgroundColor = '#e8f0fe';  // Светло-голубой фон
+                this.style.transition = 'background-color 0.2s ease';
+
+                // Дополнительно: меняем цвет границы
+                this.style.borderColor = '#5cb85c';
+                this.style.borderWidth = '2px';
+            });
+
+            // Восстановление исходного цвета фона при потере фокуса
+            input.addEventListener('blur', function() {
+                this.style.backgroundColor = '';  // Возвращаем исходный цвет
+                this.style.borderColor = '';  // Возвращаем исходную границу
+                this.style.borderWidth = '';
+            });
+        });
+
+        // ========== ДОПОЛНИТЕЛЬНО: Эффект для кнопки "Очистить форму" ==========
+        const resetButton = document.getElementById('resetBtn');
+
+        if (resetButton) {
+            resetButton.addEventListener('mouseenter', function() {
+                this.style.color = '#ff0000';  // Красный цвет текста
+                this.style.backgroundColor = '#ffe0e0';  // Светло-красный фон
+            });
+
+            resetButton.addEventListener('mouseleave', function() {
+                this.style.color = '';
+                this.style.backgroundColor = '';
+            });
+        }
+
+        // ========== ДОПОЛНИТЕЛЬНО: Эффект для радиокнопок и чекбоксов ==========
+        const radioCheckboxes = document.querySelectorAll('#feedbackForm input[type="radio"], #feedbackForm input[type="checkbox"]');
+
+        radioCheckboxes.forEach(function(input) {
+            // Для родительского элемента (лабель) при фокусе
+            input.addEventListener('focus', function() {
+                const label = this.closest('label');
+                if (label) {
+                    label.style.backgroundColor = '#e8f0fe';
+                    label.style.padding = '5px';
+                    label.style.borderRadius = '4px';
+                    label.style.transition = 'all 0.2s ease';
+                }
+            });
+
+            input.addEventListener('blur', function() {
+                const label = this.closest('label');
+                if (label) {
+                    label.style.backgroundColor = '';
+                    label.style.padding = '';
+                    label.style.borderRadius = '';
+                }
+            });
+        });
+
+        // Демонстрация эффектов в консоли (для проверки)
+        console.log('JavaScript эффекты для формы активированы!');
+        console.log('- Кнопка отправки меняет цвет при наведении');
+        console.log('- Поля ввода меняют фон при фокусе');
+    });
+</script>
+
+<!-- Дополнительные анимации CSS -->
+<style>
+    /* Анимация для полей формы */
+    .form-group {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.5s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Задержка анимации для каждого поля */
+    {% for field in form %}
+    .form-group:nth-child({{ forloop.counter }}) {
+        animation-delay: {{ forloop.counter|add:"-1"|stringformat:"d" }}00ms;
+    }
+    {% endfor %}
+
+    /* Анимация пульсации для успешной отправки */
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .btn-success-animate {
+        animation: pulse 0.5s ease;
+    }
+</style>
+
+<!-- Animate.css для дополнительных анимаций -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+{% endblock %}

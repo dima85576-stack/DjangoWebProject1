@@ -1,0 +1,47 @@
+{% extends "app/layout.html" %}
+
+{% block content %}
+<h2>{{ title }}</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="video-container">
+            <h3>Видео 1: Введение в геометрию</h3>
+            <video width="100%" controls>
+                <source src="/media/video1.mp4" type="video/mp4">
+                Ваш браузер не поддерживает тег video.
+            </video>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="video-container">
+            <h3>Видео 2: Теорема Пифагора</h3>
+            <video width="100%" controls>
+                <source src="/media/video2.mp4" type="video/mp4">
+                Ваш браузер не поддерживает тег video.
+            </video>
+        </div>
+    </div>
+</div>
+
+<style>
+    .video-container {
+        margin-bottom: 30px;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 8px;
+    }
+
+        .video-container h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #337ab7;
+        }
+
+    video {
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
